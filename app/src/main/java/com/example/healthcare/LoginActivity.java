@@ -32,20 +32,26 @@ public class LoginActivity extends AppCompatActivity {
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String username = edUsername.getText().toString();
-                String password = edPassword.getText().toString();
-                Database db = new Database(getApplicationContext());
+                String username = edUsername.getText().toString().trim();
+                String password = edPassword.getText().toString().trim();
 
-                // Check if fields are empty
-                if(db.login(username, password)==1){
+                // Check if fields are empty before querying the database
+                if (username.isEmpty() || password.isEmpty()) {
+                    Toast.makeText(getApplicationContext(), "Please fill all details", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                Database db = new Database(getApplicationContext());
+                if (db.login(username, password) == 1) {
                     Toast.makeText(getApplicationContext(), "Login Success", Toast.LENGTH_SHORT).show();
-                    SharedPreferences sharedpreferences = getSharedPreferences ("shared_prefs", Context.MODE_PRIVATE);
+                    SharedPreferences sharedpreferences = getSharedPreferences("shared_prefs", Context.MODE_PRIVATE);
                     SharedPreferences.Editor editor = sharedpreferences.edit();
                     editor.putString("username", username);
-                    // to save our data with key and value.
+                    editor.putBoolean("isFirstLogin", true);
+                    // Save our data with key and value
                     editor.apply();
                     startActivity(new Intent(LoginActivity.this, HomeActivity.class));
-                }else{
+                } else {
                     Toast.makeText(getApplicationContext(), "Invalid Username and Password", Toast.LENGTH_SHORT).show();
                 }
             }
@@ -57,5 +63,9 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
             }
         });
+
+        TextView tvAdminPortal = findViewById(R.id.textViewAdminPortal);
+        tvAdminPortal.setOnClickListener(view ->
+                startActivity(new Intent(LoginActivity.this, AdminLoginActivity.class)));
     }
 }

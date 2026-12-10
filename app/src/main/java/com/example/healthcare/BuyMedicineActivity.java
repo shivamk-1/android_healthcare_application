@@ -2,107 +2,143 @@ package com.example.healthcare;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
-import android.widget.SimpleAdapter;
+import android.widget.Spinner;
+import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
+import com.example.healthcare.adapter.MedicineAdapter;
+import com.example.healthcare.model.Medicine;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 
+/**
+ * Displays all active medicines from SQLite with search and category filtering.
+ */
 public class BuyMedicineActivity extends AppCompatActivity {
 
-    private String[][] packages = {
-            {"Uprise-D3 1000IU Capsule","" ,"","", "50"},
-            {"HealthVit Chromium Picolinate 200mcg Capsule", "","","","305"},
-            {"Vitamin B Complex Capsules", "","","", "448"},
-            {"Inlife Vitamin E Wheat Germ Oil Capsule", "","","","539"},
-            {"Dolo 650 Tablet", "", "", "", "30"},
-            {"Crocin 650 Advance Tablet", "","","", "50"},
-            {"Strepsils Medicated Lozenges for Sore Throat","","","","40"},
-            {"Tata 1mg Calcium + Vitamin D3","","","","30"},
-            {"Feronia -XT Tablet","","","","130"}
-    };
-    private String[] package_details = {
-            "Building and keeping the bones & teeth strong\n" +
-                    "Reducing Fatigue/stress and muscular pains\n" +
-                    "Boosting immunity and increasing resistance against infection",
-            "Chromium is an essential trace mineral that plays an important role in helping insulin regulates",
-            "Provides relief from vitamin B deficiencies\n" +
-                    "Helps in formation of red blood cells\n" +
-                    "Maintains healthy nervous system",
-            "It promotes health as well as skin benefit.\n" +
-                    "It helps reduce skin blemish and pigmentation.\n" +
-                    "It act as safeguard the skin from the harsh UVA and UVB sun rays.",
-            "Dolo 650 Tablet helps relieve pain and fever by blocking the release of certain chemical messe",
-            "Helps relieve fever and bring down a high temperature\n" +
-                    "Suitable for people with a heart condition or high blood pressure",
-            "Relieves the symptoms of a bacterial throat infection and soothes the recovery process\n" +
-                    "Provides a warm and comforting feeling during sore throat",
-            "Reduces the risk of calcium deficiency, Rickets, and Osteoporosis\n" +
-                    "Promotes mobility and flexibility of joints",
-            "Helps to reduce the iron deficiency due to chronic blood loss or low intake of iron"
-    };
+    private List<Medicine> allMedicines = new ArrayList<>();
+    private final List<Medicine> filteredMedicines = new ArrayList<>();
+    private MedicineAdapter adapter;
 
-    HashMap<String,String> item;
-    ArrayList list;
-    SimpleAdapter sa;
-    ListView lst;
-    Button btnBack, btnGoToCart;
+    private ListView lst;
+    private EditText edSearch;
+    private Spinner spinnerCategory;
+    private TextView tvEmpty;
+    private Button btnBack, btnGoToCart;
+
+    private String selectedCategory = "All Categories";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_buy_medicine);
+
         lst = findViewById(R.id.listViewDD);
+        edSearch = findViewById(R.id.editTextBMSearch);
+        spinnerCategory = findViewById(R.id.spinnerBMCategory);
+        tvEmpty = findViewById(R.id.tvBMEmpty);
         btnBack = findViewById(R.id.buttonBMBack);
         btnGoToCart = findViewById(R.id.buttonLTDAddToCart);
 
-        btnBack.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                startActivity(new Intent(BuyMedicineActivity.this,HomeActivity.class));
-            }
-        });
-        btnGoToCart.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                startActivity(new Intent(BuyMedicineActivity.this,CartBuyMedicineActivity.class));
-            }
+        adapter = new MedicineAdapter(this, filteredMedicines);
+        lst.setAdapter(adapter);
+
+        btnBack.setOnClickListener(view -> {
+            startActivity(new Intent(BuyMedicineActivity.this, HomeActivity.class));
+            finish();
         });
 
-        list = new ArrayList<>();
-        for (int i = 0;i<packages.length;i++){
-            item = new HashMap<String , String>();
-            item.put("line1",packages[i][0]);
-            item.put("line2",packages[i][1]);
-            item.put("line3",packages[i][2]);
-            item.put("line4",packages[i][3]);
-            item.put("line5","Total Cost: "+packages[i][4]+"/-");
-            list.add(item);
+        btnGoToCart.setOnClickListener(view ->
+                startActivity(new Intent(BuyMedicineActivity.this, CartBuyMedicineActivity.class)));
+
+        lst.setOnItemClickListener((adapterView, view, position, l) -> {
+            Medicine selected = filteredMedicines.get(position);
+            Intent it = new Intent(BuyMedicineActivity.this, BuyMedicineDetailsActivity.class);
+            it.putExtra("medicine_id", selected.getId());
+            it.putExtra("text1", selected.getName());
+            it.putExtra("text2", selected.getDescription());
+            it.putExtra("text3", String.valueOf(selected.getPrice()));
+            startActivity(it);
+        });
+
+        edSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                applyFilters();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) { }
+        });
+
+        loadData();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadData();
+    }
+
+    private void loadData() {
+        Database db = new Database(getApplicationContext());
+        allMedicines = db.getAllMedicines(false);
+
+        List<String> categories = new ArrayList<>();
+        categories.add("All Categories");
+        categories.addAll(db.getAllCategories());
+
+        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, categories);
+        catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerCategory.setAdapter(catAdapter);
+
+        spinnerCategory.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                selectedCategory = categories.get(position);
+                applyFilters();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        applyFilters();
+    }
+
+    private void applyFilters() {
+        String query = edSearch.getText().toString().trim().toLowerCase(Locale.getDefault());
+        filteredMedicines.clear();
+
+        for (Medicine m : allMedicines) {
+            boolean matchesCategory = "All Categories".equals(selectedCategory)
+                    || (m.getCategory() != null && m.getCategory().equalsIgnoreCase(selectedCategory));
+
+            boolean matchesQuery = query.isEmpty()
+                    || (m.getName() != null && m.getName().toLowerCase(Locale.getDefault()).contains(query))
+                    || (m.getManufacturer() != null && m.getManufacturer().toLowerCase(Locale.getDefault()).contains(query));
+
+            if (matchesCategory && matchesQuery) {
+                filteredMedicines.add(m);
+            }
         }
 
-        sa = new SimpleAdapter(this, list,
-                R.layout.multi_lines,
-                new String[]{"line1", "line2", "line3", "line4", "line5"},
-                new int[]{R.id.line_a, R.id.line_b, R.id.line_c, R.id.line_d, R.id.line_e,});
-        lst.setAdapter(sa);
-
-        lst.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
-                Intent it = new Intent(BuyMedicineActivity.this,BuyMedicineDetailsActivity.class);
-                it.putExtra("text1",packages[i][0]);
-                it.putExtra("text2",package_details[i]);
-                it.putExtra("text3",packages[i][4]);
-                startActivity(it);
-            }
-        });
+        adapter.notifyDataSetChanged();
+        tvEmpty.setVisibility(filteredMedicines.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }

@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -87,5 +88,9 @@ public class HomeActivity extends AppCompatActivity {
                 startActivity(new Intent(HomeActivity.this,HealthArticlesActivity.class));
             }
         });
+
+        Button btnProfile = findViewById(R.id.btnHomeProfile);
+        btnProfile.setOnClickListener(view ->
+                startActivity(new Intent(HomeActivity.this, CustomerProfileActivity.class)));
     }
 }

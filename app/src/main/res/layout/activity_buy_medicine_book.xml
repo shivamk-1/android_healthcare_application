@@ -118,10 +118,24 @@
         tools:ignore="DuplicateSpeakableTextCheck" />
 
     <Button
+        android:id="@+id/buttonBMBAttachPrescription"
+        android:layout_width="250dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/btn_bg"
+        android:backgroundTint="#00695C"
+        android:text="Attach Prescription (Optional)"
+        android:textColor="@color/colorWhite"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/editTextBMBContact" />
+
+    <Button
         android:id="@+id/buttonBMBBooking"
         android:layout_width="201dp"
         android:layout_height="47dp"
-        android:layout_marginTop="36dp"
+        android:layout_marginTop="16dp"
         android:background="@drawable/btn_bg"
         android:backgroundTint="@color/purpleDark"
         android:text="@string/book"
@@ -129,7 +143,7 @@
         android:textSize="16sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editTextBMBContact"
+        app:layout_constraintTop_toBottomOf="@+id/buttonBMBAttachPrescription"
         tools:ignore="DuplicateSpeakableTextCheck" />
 
     <TextView

@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -20,9 +22,6 @@
             android:exported="false" />
         <activity
             android:name=".HealthArticlesActivity"
-            android:exported="false" />
-        <activity
-            android:name=".BookAppoinmentActivity"
             android:exported="false" />
         <activity
             android:name=".BuyMedicineBookActivity"
@@ -52,12 +51,6 @@
             android:name=".LabTestActivity"
             android:exported="false" />
         <activity
-            android:name=".HistoryActivity"
-            android:exported="false" />
-        <activity
-            android:name=".DoctorAdapter"
-            android:exported="false" />
-        <activity
             android:name=".DoctorDetailsActivity"
             android:exported="false" />
         <activity
@@ -65,6 +58,36 @@
             android:exported="false" />
         <activity
             android:name=".HomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CustomerProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminLoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminOrderListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminOrderDetailsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminMedicineListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminAddEditMedicineActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminBatchListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".InvoiceActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminReportsActivity"
             android:exported="false" />
         <activity
             android:name=".RegisterActivity"
