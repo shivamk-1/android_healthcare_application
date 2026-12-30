@@ -17,6 +17,9 @@ import com.example.healthcare.model.CartItem;
 import com.example.healthcare.model.CustomerProfile;
 import com.example.healthcare.model.Order;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.List;
 
 /**
@@ -32,15 +35,33 @@ public class BuyMedicineBookActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String> pickPrescriptionLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
-                    try {
-                        getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    } catch (SecurityException ignored) {
-                        // Some providers don't support persistable permissions; still store URI string
-                    }
-                    selectedPrescriptionUri = uri.toString();
+                    String savedUri = copyPrescriptionToInternalStorage(uri);
+                    selectedPrescriptionUri = savedUri != null ? savedUri : uri.toString();
                     btnAttachPrescription.setText("Prescription Attached ✓");
                 }
             });
+
+    private String copyPrescriptionToInternalStorage(Uri sourceUri) {
+        File dir = new File(getFilesDir(), "prescriptions");
+        if (!dir.exists() && !dir.mkdirs()) {
+            return null;
+        }
+        File outFile = new File(dir, "rx_" + System.currentTimeMillis() + ".jpg");
+        try (InputStream in = getContentResolver().openInputStream(sourceUri);
+             FileOutputStream out = new FileOutputStream(outFile)) {
+            if (in == null) {
+                return null;
+            }
+            byte[] buffer = new byte[8192];
+            int len;
+            while ((len = in.read(buffer)) != -1) {
+                out.write(buffer, 0, len);
+            }
+            return Uri.fromFile(outFile).toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,7 +95,11 @@ public class BuyMedicineBookActivity extends AppCompatActivity {
         if (totalAmount < 0 && intent.getStringExtra("price") != null) {
             String[] priceParts = intent.getStringExtra("price").split(java.util.regex.Pattern.quote(":"));
             if (priceParts.length > 1) {
-                totalAmount = Double.parseDouble(priceParts[1].replace("₹", "").trim());
+                try {
+                    totalAmount = Double.parseDouble(priceParts[1].replace("₹", "").trim());
+                } catch (NumberFormatException ignored) {
+                    totalAmount = 0;
+                }
             }
         }
         final double finalTotalAmount = Math.max(0, totalAmount);

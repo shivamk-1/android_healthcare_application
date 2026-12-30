@@ -87,7 +87,8 @@ public class BookAppointmentActivity extends AppCompatActivity {
             // Parse fees
             float feeValue;
             try {
-                feeValue = Float.parseFloat(fees.replace("Fees: ", "")); // Remove "Fees: " before parsing
+                String rawFees = fees != null ? fees : textViewFees.getText().toString();
+                feeValue = Float.parseFloat(rawFees.replace("Fees: ", "").trim()); // Remove "Fees: " before parsing
             } catch (NumberFormatException e) {
                 Toast.makeText(getApplicationContext(), "Invalid fee value", Toast.LENGTH_LONG).show();
                 return; // Exit if fees are invalid

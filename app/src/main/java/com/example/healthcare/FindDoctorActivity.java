@@ -36,7 +36,7 @@ public class FindDoctorActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 Intent it = new Intent(FindDoctorActivity.this,DoctorDetailsActivity.class);
-                it.putExtra("title","Dietecian");
+                it.putExtra("title","Dietician");
                 startActivity(it);
             }
         });

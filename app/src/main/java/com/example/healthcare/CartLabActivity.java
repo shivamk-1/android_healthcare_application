@@ -100,10 +100,14 @@ public class CartLabActivity extends AppCompatActivity {
         btnCheckout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                if (packages.length == 0) {
+                    Toast.makeText(getApplicationContext(), "Your cart is empty!", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 Intent it = new Intent(CartLabActivity.this, LabTestBookActivity.class);
-                it.putExtra("price", tvTotal.getText());
-                it.putExtra("date", dateButton.getText());
-                it.putExtra("time", timeButton.getText());
+                it.putExtra("price", tvTotal.getText().toString());
+                it.putExtra("date", dateButton.getText().toString());
+                it.putExtra("time", timeButton.getText().toString());
                 startActivity(it);
             }
         });

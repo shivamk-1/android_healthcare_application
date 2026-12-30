@@ -76,21 +76,24 @@ public class DoctorDetailsActivity extends AppCompatActivity {
 
         Intent it = getIntent();
         String title = it.getStringExtra("title");
+        if (title == null) {
+            title = "Doctors";
+        }
         tv.setText(title);
 
-        if (title.compareTo("Family Physician")==0) {
+        if ("Family Physician".equals(title)) {
             doctor_details = doctor_details1;
-        } else
-        if (title.compareTo("Dietician")==0) {
+        } else if ("Dietician".equals(title)) {
             doctor_details = doctor_details2;
-        } else
-        if (title.compareTo("Dentist")==0) {
+        } else if ("Dentist".equals(title)) {
             doctor_details = doctor_details3;
-        } else
-        if (title.compareTo("Surgeon")==0) {
+        } else if ("Surgeon".equals(title)) {
             doctor_details = doctor_details4;
-        } else
+        } else {
             doctor_details = doctor_details5;
+        }
+
+        final String finalTitle = title;
 
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -118,7 +121,7 @@ public class DoctorDetailsActivity extends AppCompatActivity {
             @Override
             public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
                 Intent it = new Intent(DoctorDetailsActivity.this,BookAppointmentActivity.class);
-                it.putExtra("Text1", title);
+                it.putExtra("Text1", finalTitle);
                 it.putExtra("doctor_name", doctor_details[i][0]); // Doctor Name
                 it.putExtra("hospital_address", doctor_details[i][1]); // Hospital Address
                 it.putExtra("contact_number", doctor_details[i][3]); // Mobile No

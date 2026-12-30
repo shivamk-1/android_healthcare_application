@@ -83,7 +83,11 @@ public class BuyMedicineDetailsActivity extends AppCompatActivity {
             medicineName = intent.getStringExtra("text1");
             String desc = intent.getStringExtra("text2");
             String priceStr = intent.getStringExtra("text3");
-            unitPrice = priceStr != null ? Double.parseDouble(priceStr) : 0;
+            try {
+                unitPrice = priceStr != null ? Double.parseDouble(priceStr.trim()) : 0;
+            } catch (NumberFormatException ignored) {
+                unitPrice = 0;
+            }
             availableStock = 50;
             tvPackageName.setText(medicineName);
             edDetails.setText(desc);

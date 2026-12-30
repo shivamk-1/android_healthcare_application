@@ -107,6 +107,13 @@ public class BuyMedicineActivity extends AppCompatActivity {
         catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerCategory.setAdapter(catAdapter);
 
+        int restoreIndex = categories.indexOf(selectedCategory);
+        if (restoreIndex >= 0) {
+            spinnerCategory.setSelection(restoreIndex, false);
+        } else {
+            selectedCategory = "All Categories";
+        }
+
         spinnerCategory.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {

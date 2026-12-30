@@ -38,8 +38,8 @@ public class RegisterActivity extends AppCompatActivity {
         btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String username = edUsername.getText().toString();
-                String email = edEmail.getText().toString();
+                String username = edUsername.getText().toString().trim();
+                String email = edEmail.getText().toString().trim();
                 String password = edPassword.getText().toString();
                 String confirm = edConfirm.getText().toString();
                 Database db = new Database(getApplicationContext());
@@ -51,9 +51,13 @@ public class RegisterActivity extends AppCompatActivity {
                         Toast.makeText(getApplicationContext(), "Please enter a valid email address", Toast.LENGTH_SHORT).show();
                     } else if (password.compareTo(confirm) == 0) {
                         if (isValid(password)) {
-                            db.register(username, email, password);
-                            Toast.makeText(getApplicationContext(), "Record Inserted", Toast.LENGTH_SHORT).show();
-                            startActivity(new Intent(RegisterActivity.this, LoginActivity.class));
+                            if (db.registerUser(username, email, password)) {
+                                Toast.makeText(getApplicationContext(), "Registration successful! Please login.", Toast.LENGTH_SHORT).show();
+                                startActivity(new Intent(RegisterActivity.this, LoginActivity.class));
+                                finish();
+                            } else {
+                                Toast.makeText(getApplicationContext(), "Username already exists. Please choose another.", Toast.LENGTH_SHORT).show();
+                            }
                         } else {
                             Toast.makeText(getApplicationContext(), "Password must be at least 8 characters long and contain letters, digits, and special characters", Toast.LENGTH_SHORT).show();
                         }
@@ -82,7 +86,7 @@ public class RegisterActivity extends AppCompatActivity {
             }
             for (int s = 0; s < passwordhere.length(); s++) {
                 char c = passwordhere.charAt(s);
-                if (c >= 33 && c <= 46 || c == 64) {
+                if (!Character.isLetterOrDigit(c) && !Character.isWhitespace(c)) {
                     f3 = 1;
                 }
             }

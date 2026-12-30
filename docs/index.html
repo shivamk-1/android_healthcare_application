@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthBridge — Android Healthcare & Pharmacy App</title>
+  <meta name="description" content="Download HealthBridge for Android: order medicines with FEFO batch tracking, book doctor appointments & lab tests, upload prescriptions, and manage pharmacy inventory." />
+  <style>
+    :root {
+      --bg: #F3F6FA;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --hero-start: #0F2342;
+      --hero-end: #2E1F6B;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --accent: #0EA5A4;
+      --soft: #EFF6FF;
+      --text: #0F172A;
+      --body: #334155;
+      --muted: #64748B;
+      --ok: #15803D;
+      --warn: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563EB, #0EA5A4);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-link {
+      color: var(--body);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+    }
+
+    .nav-link:hover {
+      border-color: #CBD5E1;
+    }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(135deg, var(--hero-start), var(--hero-end));
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 40px 32px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 20px 40px rgba(15, 35, 66, 0.16);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #BAE6FD;
+      background: rgba(255, 255, 255, 0.11);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 4vw, 37px);
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: #CBD5E1;
+      font-size: 15px;
+      margin-bottom: 24px;
+      max-width: 52ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--primary);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .meta-line {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+
+    /* Preview Card */
+    .preview-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(6px);
+    }
+
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .preview-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+
+    .preview-pill {
+      background: rgba(14, 165, 164, 0.25);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      color: #99F6E4;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .preview-row {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .preview-item-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .preview-item-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge-ok {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ok);
+      background: #DCFCE7;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-warn {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--warn);
+      background: #FEF3C7;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Sections */
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 40px 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 13.5px;
+      color: var(--body);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .step h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .step p {
+      font-size: 13.5px;
+      color: var(--body);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #E2E8F0;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 28px 22px;
+      }
+
+      .grid,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <a class="brand" href="#">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <span class="brand-name">HealthBridge</span>
+      </a>
+      <a class="nav-link" href="https://github.com/shivamk-1/android_healthcare_application" target="_blank" rel="noopener">GitHub Repo</a>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Android App • Direct APK Download</span>
+        <h1>Healthcare, Pharmacy &amp; Appointments in One App</h1>
+        <p>
+          Book doctor appointments and lab tests, order medicines with real-time batch &amp; expiry tracking,
+          upload prescriptions, view invoices, and manage inventory from a built-in Admin Portal — completely offline-ready with local SQLite.
+        </p>
+        <div class="cta-row">
+          <a id="downloadBtn" class="btn-primary" href="https://github.com/shivamk-1/android_healthcare_application/releases/latest/download/HealthBridge.apk">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download HealthBridge APK
+          </a>
+          <button id="copyBtn" class="btn-secondary" type="button">Copy Direct Link</button>
+        </div>
+        <div id="releaseMeta" class="meta-line">Android 5.0+ (API 21+) • Signed APK • No external backend required</div>
+      </div>
+
+      <div class="preview-card" aria-label="App highlights preview">
+        <div class="preview-head">
+          <div class="preview-title">Pharmacy &amp; Alerts Preview</div>
+          <span class="preview-pill">FEFO Stock</span>
+        </div>
+        <div class="preview-row">
+          <div>
+            <div class="preview-item-name">Dolo 650 Tablet</div>
+            <div class="preview-item-sub">2 batches • ₹30.00</div>
+          </div>
+          <span class="badge-ok">In Stock: 70</span>
+        </div>
+        <div class="preview-row">
+          <div>
+            <div class="preview-item-name">Crocin 650 Advance</div>
+            <div class="preview-item-sub">Pain &amp; Fever • ₹50.00</div>
+          </div>
+          <span class="badge-warn">Low: 5 left</span>
+        </div>
+        <div class="preview-row">
+          <div>
+            <div class="preview-item-name">Lab Tests &amp; Doctors</div>
+            <div class="preview-item-sub">5 specialists • 5 packages</div>
+          </div>
+          <span class="badge-ok">Ready</span>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Everything Included</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg>
+        </div>
+        <h3>Buy Medicines &amp; Cart</h3>
+        <p>Search and filter medicines by category, check live stock and nearest expiry date, adjust cart quantities, and checkout smoothly.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3>Prescriptions &amp; Invoices</h3>
+        <p>Attach a prescription image during checkout (persisted safely in app storage), track order status, and share itemized pharmacy invoices.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h3>Doctor Appointments</h3>
+        <p>Browse Family Physicians, Dieticians, Dentists, Surgeons, and Cardiologists, view consultation fees, and book date &amp; time slots.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+        </div>
+        <h3>Lab Test Packages</h3>
+        <p>Explore 5 diagnostic packages including Full Body Checkup, Thyroid, and Blood Glucose, add to cart, and schedule home collection.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+        <h3>Admin Portal &amp; FEFO</h3>
+        <p>First-time admin setup, medicine &amp; batch CRUD, automatic First-Expiry-First-Out deduction, order approvals, and sales/inventory reports.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+        </div>
+        <h3>Local Notifications</h3>
+        <p>Android 13+ permission-ready alerts for new orders, status updates, low-stock warnings (&le; 10 units), and near-expiry batches.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">How to Install on Your Phone</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">Step 01</div>
+        <h4>Download the APK</h4>
+        <p>Tap <strong>Download HealthBridge APK</strong> above on your Android phone to fetch the latest build from GitHub Releases.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 02</div>
+        <h4>Allow App Install</h4>
+        <p>Open <code>HealthBridge.apk</code> from your downloads and allow your browser or Files app to install unknown apps if prompted.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 03</div>
+        <h4>Start Using HealthBridge</h4>
+        <p>Register a customer account, or tap <strong>Admin Portal Login</strong> to create your first admin account and manage orders &amp; stock.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>HealthBridge • Java + Android XML + SQLite</span>
+      <span>
+        <a href="https://github.com/shivamk-1/android_healthcare_application/releases" target="_blank" rel="noopener">All Releases</a>
+        &nbsp;•&nbsp;
+        <a href="https://github.com/shivamk-1/android_healthcare_application" target="_blank" rel="noopener">Source Code</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const fallbackUrl = "https://github.com/shivamk-1/android_healthcare_application/releases/latest/download/HealthBridge.apk";
+    const downloadBtn = document.getElementById("downloadBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const releaseMeta = document.getElementById("releaseMeta");
+    let activeUrl = fallbackUrl;
+
+    fetch("https://api.github.com/repos/shivamk-1/android_healthcare_application/releases/latest")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.assets)) return;
+        const apk = data.assets.find((a) => a.name && a.name.endsWith(".apk"));
+        if (apk && apk.browser_download_url) {
+          activeUrl = apk.browser_download_url;
+          downloadBtn.href = activeUrl;
+          const sizeMb = (apk.size / (1024 * 1024)).toFixed(1);
+          releaseMeta.textContent = `Latest: ${data.tag_name} • ${sizeMb} MB • Android 5.0+ (API 21+)`;
+        }
+      })
+      .catch(() => {});
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(activeUrl);
+        copyBtn.textContent = "Link Copied";
+        setTimeout(() => { copyBtn.textContent = "Copy Direct Link"; }, 2000);
+      } catch {
+        prompt("Copy APK download link:", activeUrl);
+      }
+    });
+  </script>
+</body>
+</html>
